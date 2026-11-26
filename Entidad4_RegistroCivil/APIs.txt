@@ -1,0 +1,159 @@
+================================================================================
+FICHA TÉCNICA OFICIAL DE INTEGRACIÓN Y APIS REST (PROTOCOLO UTLVTE)
+ENTIDAD 4: DIRECCIÓN GENERAL DE REGISTRO CIVIL (DIGERCIC) - REGISTRO CIVIL LITE
+================================================================================
+
+SISTEMA: Registro Civil (Entidad 4 - DIGERCIC)
+URL Nube (AWS): http://13.184.142.153:8084/api/...
+URL Docker Local: http://localhost:8084/api/...
+DOCUMENTACIÓN SWAGGER OPENAPI:
+- Nube (AWS): http://13.184.142.153:8084/swagger
+- Local: http://localhost:8084/swagger
+
+CREDENCIALES OFICIALES DE PRUEBA:
+- Administrador: Usuario: "admin" | Contraseña: "12345"
+- Ciudadano de Prueba: Cédula: "0801000001" | Usuario: "juan.perez" | Contraseña: "12345"
+
+--------------------------------------------------------------------------------
+1. CONSULTAR CIUDADANO / ESTADO CIVIL Y CÉDULA DE IDENTIDAD
+--------------------------------------------------------------------------------
+Descripción:
+Permite a las entidades del Estado consultar los datos civiles de un ciudadano,
+validar si su cédula cumple el algoritmo ecuatoriano (Módulo 10) y verificar si
+cuenta con cédula física/electrónica emitida y su código oficial de certificado.
+
+MÉTODO: GET
+RUTA: /api/ciudadanos/{cedula}
+ALIAS: /api/v1/ciudadanos/{cedula}
+PARÁMETRO:
+- cedula (en ruta): "0801000001"
+
+EJEMPLO DE RESPUESTA JSON (HTTP 200 OK):
+{
+  "success": true,
+  "codigoEntidad": "ENTIDAD-4-REGISTRO-CIVIL",
+  "timestamp": "2026-11-26T16:00:00Z",
+  "data": {
+    "identificacion": "0801000001",
+    "nombres": "Juan Carlos",
+    "apellidos": "Pérez Mendoza",
+    "nombreCompleto": "Juan Carlos Pérez Mendoza",
+    "sexo": "M",
+    "fechaNacimiento": "1990-05-12",
+    "correo": "juan.perez@ejemplo.com",
+    "telefono": "0987654321",
+    "direccion": "Av. 9 de Octubre 123 y Malecón, Guayaquil",
+    "nacionalidad": "Ecuatoriana",
+    "estadoCivil": "Soltero",
+    "cedulaValida": true,
+    "activo": true,
+    "condicionCiudadana": "CIUDADANO HABILITADO",
+    "cedulaEmitida": true,
+    "codigoCertificadoCedula": "CED-0801000001-2026",
+    "fechaEmisionCedula": "2026-01-10 10:30:00"
+  }
+}
+
+--------------------------------------------------------------------------------
+2. INICIAR SESIÓN / AUTENTICACIÓN (JWT)
+--------------------------------------------------------------------------------
+Descripción:
+Autentica a un ciudadano o funcionario en el sistema y retorna un token JWT
+válido junto con los datos de perfil y rol autorizado. Acepta contraseñas tanto
+en texto plano ("12345") como en formato hash PBKDF2.
+
+MÉTODO: POST
+RUTA: /api/auth/login
+ALIAS: /api/v1/auth/login
+HEADERS:
+- Content-Type: application/json
+
+BODY JSON:
+{
+  "username": "admin",
+  "password": "12345"
+}
+
+EJEMPLO DE RESPUESTA JSON (HTTP 200 OK):
+{
+  "success": true,
+  "message": "Inicio de sesión exitoso.",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwibmFtZSI6ImFkbWluIiwicm9sZSI6IkFkbWluaXN0cmFkb3IiLCJpZGVudGlmaWNhY2lvbiI6IjA4MDAwMDAwMDAiLCJub21icmVzIjoiQWRtaW5pc3RyYWRvciIsImFwZWxsaWRvcyI6IlByaW5jaXBhbCBESUdFUkNJQyIsImV4cCI6MTgwMzYwMDAwMH0.signature...",
+  "usuario": {
+    "personaId": 1,
+    "identificacion": "0800000000",
+    "nombres": "Administrador",
+    "apellidos": "Principal DIGERCIC",
+    "nombreCompleto": "Administrador Principal DIGERCIC",
+    "nombreUsuario": "admin",
+    "rol": "Administrador",
+    "correo": "admin@registrocivil.gob.ec",
+    "telefono": "022999999",
+    "direccionTexto": "Av. Amazonas N37-61 y Villalengua, Quito",
+    "sexo": "O",
+    "fechaNacimiento": "1985-01-01"
+  }
+}
+
+--------------------------------------------------------------------------------
+3. CONSULTAR ACTAS CIVILES POR CÉDULA
+--------------------------------------------------------------------------------
+Descripción:
+Permite a los sistemas autorizados consultar todas las inscripciones y actas
+oficiales (Nacimiento, Matrimonio, Defunción, Disolución) en las que participa
+el ciudadano y cuál es su rol en cada libro oficial.
+
+MÉTODO: GET
+RUTA: /api/actas/{cedula}
+PARÁMETRO:
+- cedula (en ruta): "0801000001"
+
+EJEMPLO DE RESPUESTA JSON (HTTP 200 OK):
+{
+  "success": true,
+  "ciudadano": {
+    "identificacion": "0801000001",
+    "nombreCompleto": "Juan Carlos Pérez Mendoza"
+  },
+  "totalActas": 1,
+  "actas": [
+    {
+      "registroId": 1,
+      "tipoRegistro": "Nacimiento",
+      "numeroInscripcion": "NAC-2026-0001",
+      "fechaEvento": "1990-05-12",
+      "lugarEvento": "Quito, Pichincha",
+      "agenciaNombre": "Agencia Matriz Quito",
+      "fechaInscripcion": "1990-05-20",
+      "rolEnElActa": "Inscrito",
+      "observaciones": "Inscripción de nacimiento certificada en libro oficial"
+    }
+  ]
+}
+
+--------------------------------------------------------------------------------
+4. VERIFICAR VIAJERO (INTEROPERABILIDAD MIGRACIÓN / CONTROL FRONTERIZO)
+--------------------------------------------------------------------------------
+Descripción:
+Endpoint de alta concurrencia diseñado específicamente para la Entidad de
+Migración. Valida si el ciudadano existe en el padrón, si está vivo y activo,
+si cuenta con documento de identidad oficial emitido y si tiene impedimento
+legal registrado en el Registro Civil.
+
+MÉTODO: GET
+RUTA: /api/migracion/verificar-viajero/{cedula}
+PARÁMETRO:
+- cedula (en ruta): "0801000001"
+
+EJEMPLO DE RESPUESTA JSON (HTTP 200 OK):
+{
+  "success": true,
+  "cedula": "0801000001",
+  "nombreCompleto": "Juan Carlos Pérez Mendoza",
+  "nacionalidad": "Ecuatoriana",
+  "tieneCedulaEmitida": true,
+  "impedimentoLegalRegistroCivil": false,
+  "habilitadoViajar": true,
+  "motivo": "Ciudadano legalmente habilitado. Identificación oficial en regla."
+}
+================================================================================

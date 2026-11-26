@@ -1,0 +1,19 @@
+version: '3.8'
+
+# ============================================================================
+# DOCKER COMPOSE - PROTOCOLO OFICIAL UTLVTE
+# ENTIDAD 4: REGISTRO CIVIL LITE
+# SERVICIO ÚNICO DE APLICACIÓN (CERO BASE DE DATOS LOCAL)
+# ============================================================================
+
+services:
+  registrocivil-lite:
+    container_name: registrocivil-lite
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8084:8084"
+    env_file:
+      - .env
+    restart: unless-stopped

@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework Condition="'$(TargetFramework)' == '' and '$(VisualStudioVersion)' >= '18.0'">net11.0</TargetFramework>
+    <TargetFramework Condition="'$(TargetFramework)' == ''">net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TypeScriptCompileBlocked>false</TypeScriptCompileBlocked>
+  </PropertyGroup>
+
+  <Target Name="SyncFrontendToWwwroot" BeforeTargets="RegisterTypeScriptStaticWebAssets;Build">
+    <Copy SourceFiles="Frontend\wwwroot\js\app.js" DestinationFolder="wwwroot\js" SkipUnchangedFiles="true" Condition="Exists('Frontend\wwwroot\js\app.js')" />
+    <Copy SourceFiles="Frontend\wwwroot\index.html" DestinationFolder="wwwroot" SkipUnchangedFiles="true" Condition="Exists('Frontend\wwwroot\index.html')" />
+    <Copy SourceFiles="Frontend\wwwroot\styles.css" DestinationFolder="wwwroot" SkipUnchangedFiles="true" Condition="Exists('Frontend\wwwroot\styles.css')" />
+  </Target>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.11" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.11" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.6.2" />
+    <PackageReference Include="Microsoft.TypeScript.MSBuild" Version="5.4.5">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+</Project>

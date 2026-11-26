@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro Civil del Ecuador - Entidad 4 (Lite)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- BARRA DE NAVEGACIÓN INSTITUCIONAL -->
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-icon">RC</div>
+      <div class="brand-text">
+        <h1>Dirección General de Registro Civil</h1>
+        <p>Entidad 4 - Plataforma Unificada de Servicios e Interoperabilidad</p>
+      </div>
+    </div>
+    <div class="nav-actions" id="nav-actions">
+      <!-- Se inyecta dinámicamente el badge de usuario o botón de login -->
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="container">
+    <div id="alert-container"></div>
+
+    <!-- 1. VISTA DE AUTENTICACIÓN (LOGIN Y AUTO-REGISTRO) -->
+    <section id="view-auth" class="card" style="max-width: 580px; margin: 2rem auto;">
+      <div class="tabs-header">
+        <button class="tab-btn active" id="tab-btn-login" onclick="window.App.switchAuthTab('login')">Iniciar Sesión</button>
+        <button class="tab-btn" id="tab-btn-register" onclick="window.App.switchAuthTab('register')">Registrarse desde Cero</button>
+      </div>
+
+      <!-- FORMULARIO LOGIN -->
+      <div id="auth-tab-login">
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.25rem;">
+          Acceso con credenciales de Ciudadano, Administrador, Funcionario o Supervisor.
+        </p>
+
+        <form id="form-login" onsubmit="window.App.handleLogin(event)">
+          <div class="form-group" style="margin-bottom: 1rem;">
+            <label for="login-username">Usuario o Cédula</label>
+            <input type="text" id="login-username" required placeholder="Ej: admin o 0801000001">
+          </div>
+
+          <div class="form-group" style="margin-bottom: 1.25rem;">
+            <label for="login-password">Contraseña</label>
+            <input type="password" id="login-password" required placeholder="••••••••">
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem;">
+            Ingresar al Sistema
+          </button>
+        </form>
+
+        <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px dashed var(--border);">
+          <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem; font-weight: 600;">Accesos rápidos de prueba (Evaluación):</p>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="window.App.fillCredentials('admin', '12345')">Admin (12345)</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="window.App.fillCredentials('juan.perez', '12345')">Ciudadano Juan (12345)</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="window.App.fillCredentials('0801000001', '12345')">Cédula Juan (12345)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- FORMULARIO REGISTRO CIUDADANO (SIN CÓDIGO DE CORREO) -->
+      <div id="auth-tab-register" style="display: none;">
+        <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.25rem;">
+          Registro oficial para ciudadanos ecuatorianos. Se validará el formato oficial de cédula (Módulo 10). <strong>Sin requisitos de códigos por correo</strong>.
+        </p>
+
+        <form id="form-register" onsubmit="window.App.handleRegister(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="reg-cedula">Número de Cédula *</label>
+              <input type="text" id="reg-cedula" maxlength="10" required placeholder="10 dígitos (ej: 0803700236)" oninput="window.App.validarCedulaEnVivo(this.value)">
+              <small id="reg-cedula-msg" style="font-size: 0.75rem;"></small>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-sexo">Sexo *</label>
+              <select id="reg-sexo" required>
+                <option value="M">Masculino (M)</option>
+                <option value="F">Femenino (F)</option>
+                <option value="O">Otro / No binario (O)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="reg-nombres">Nombres *</label>
+              <input type="text" id="reg-nombres" required placeholder="Ej: Roberto Carlos">
+            </div>
+
+            <div class="form-group">
+              <label for="reg-apellidos">Apellidos *</label>
+              <input type="text" id="reg-apellidos" required placeholder="Ej: Caicedo Mina">
+            </div>
+
+            <div class="form-group">
+              <label for="reg-fecha-nacimiento">Fecha de Nacimiento</label>
+              <input type="date" id="reg-fecha-nacimiento" value="1995-06-20">
+            </div>
+
+            <div class="form-group">
+              <label for="reg-telefono">Teléfono / Celular</label>
+              <input type="text" id="reg-telefono" placeholder="Ej: 0991234567">
+            </div>
+
+            <div class="form-group">
+              <label for="reg-correo">Correo Electrónico</label>
+              <input type="email" id="reg-correo" placeholder="ejemplo@correo.com">
+            </div>
+
+            <div class="form-group">
+              <label for="reg-username">Nombre de Usuario (Opcional)</label>
+              <input type="text" id="reg-username" placeholder="Si se omite, será su cédula">
+            </div>
+
+            <div class="form-group full-width">
+              <label for="reg-direccion">Dirección Domiciliaria</label>
+              <input type="text" id="reg-direccion" placeholder="Calle principal, secundaria y número">
+            </div>
+
+            <div class="form-group full-width">
+              <label for="reg-password">Contraseña *</label>
+              <input type="password" id="reg-password" required placeholder="Mínimo 4 caracteres (ej: 12345)">
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-success" style="width: 100%; margin-top: 1.25rem; padding: 0.75rem;">
+            Crear Mi Cuenta Ciudadana
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 2. VISTA CIUDADANO -->
+    <section id="view-ciudadano" style="display: none;">
+      <!-- TARJETA DIGITAL DE IDENTIDAD -->
+      <div class="cedula-card">
+        <div class="cedula-header">
+          <div>
+            <h3>República del Ecuador</h3>
+            <p style="font-size: 0.75rem; opacity: 0.85;">Dirección General de Registro Civil, Identificación y Cedulación</p>
+          </div>
+          <span class="badge badge-activo" id="card-condicion">Ciudadano Habilitado</span>
+        </div>
+        <div class="cedula-body">
+          <div class="cedula-photo">👤</div>
+          <div class="cedula-fields">
+            <div>
+              <div class="field-label">Cédula de Identidad</div>
+              <div class="field-value" id="card-cedula">--------</div>
+            </div>
+            <div>
+              <div class="field-label">Nombres y Apellidos</div>
+              <div class="field-value" id="card-nombre">--------</div>
+            </div>
+            <div>
+              <div class="field-label">Nacionalidad</div>
+              <div class="field-value">Ecuatoriana</div>
+            </div>
+            <div>
+              <div class="field-label">Fecha de Nacimiento</div>
+              <div class="field-value" id="card-nacimiento">--------</div>
+            </div>
+            <div>
+              <div class="field-label">Sexo</div>
+              <div class="field-value" id="card-sexo">--</div>
+            </div>
+            <div>
+              <div class="field-label">Estado de Cédula</div>
+              <div class="field-value" id="card-estado-cedula">Consultando...</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECCIÓN TRÁMITES DEL CIUDADANO -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Mis Trámites y Emisión de Cédula</div>
+          <button class="btn btn-primary" onclick="window.App.abrirModalSolicitarCedula()">
+            + Solicitar Cédula de Identidad
+          </button>
+        </div>
+        <div id="ciudadano-tramites-lista">
+          <p style="color: var(--text-muted);">Cargando trámites...</p>
+        </div>
+      </div>
+
+      <!-- SECCIÓN ACTAS CIVILES DEL CIUDADANO -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Mis Actas Registradas en el Registro Civil</div>
+        </div>
+        <div id="ciudadano-actas-lista">
+          <p style="color: var(--text-muted);">Cargando actas civiles asociadas...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. VISTA ADMINISTRADOR / FUNCIONARIO -->
+    <section id="view-admin" style="display: none;">
+      <div class="tabs-header">
+        <button class="tab-btn active" id="tab-admin-tramites" onclick="window.App.switchAdminTab('tramites')">
+          Solicitudes de Cédula
+        </button>
+        <button class="tab-btn" id="tab-admin-personas" onclick="window.App.switchAdminTab('personas')">
+          Personas y Usuarios
+        </button>
+        <button class="tab-btn" id="tab-admin-actas" onclick="window.App.switchAdminTab('actas')">
+          Actas Civiles
+        </button>
+        <a href="/swagger" target="_blank" class="btn btn-secondary btn-sm" style="margin-left: auto; text-decoration: none;">
+          Documentación Swagger API
+        </a>
+      </div>
+
+      <!-- SUB-PESTAÑA: SOLICITUDES DE CÉDULA -->
+      <div id="admin-panel-tramites">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Control y Emisión de Cédulas de Identidad</div>
+            <div style="display: flex; gap: 8px;">
+              <select id="filtro-estado-tramite" onchange="window.App.cargarTramitesAdmin()">
+                <option value="">Todos los Estados</option>
+                <option value="Pendiente">Pendiente</option>
+                <option value="En revisión">En revisión</option>
+                <option value="Finalizado">Finalizado</option>
+                <option value="Rechazado">Rechazado</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" onclick="window.App.cargarTramitesAdmin()">Actualizar</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>N° Trámite</th>
+                  <th>Ciudadano</th>
+                  <th>Cédula</th>
+                  <th>Fecha Solicitud</th>
+                  <th>Estado</th>
+                  <th>Certificado Emitido</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-tramites-body">
+                <tr><td colspan="7">Cargando trámites...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-PESTAÑA: PERSONAS Y USUARIOS -->
+      <div id="admin-panel-personas" style="display: none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Padrón de Ciudadanos y Usuarios del Sistema</div>
+            <div style="display: flex; gap: 8px;">
+              <input type="text" id="busqueda-persona" placeholder="Buscar por cédula o nombre..." oninput="window.App.cargarPersonasAdmin()">
+              <button class="btn btn-primary" onclick="window.App.abrirModalPersona()">+ Nuevo Usuario / Ciudadano</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Cédula</th>
+                  <th>Nombre Completo</th>
+                  <th>Usuario</th>
+                  <th>Rol</th>
+                  <th>Contacto</th>
+                  <th>Estado</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-personas-body">
+                <tr><td colspan="8">Cargando personas...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-PESTAÑA: ACTAS CIVILES -->
+      <div id="admin-panel-actas" style="display: none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Registro de Actos Civiles (Libros Oficiales)</div>
+            <button class="btn btn-primary" onclick="window.App.abrirModalActa()">+ Registrar Nueva Acta Civil</button>
+          </div>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>N° Inscripción</th>
+                  <th>Tipo</th>
+                  <th>Fecha Evento</th>
+                  <th>Lugar</th>
+                  <th>Participantes Registrados</th>
+                  <th>Operador</th>
+                </tr>
+              </thead>
+              <tbody id="tabla-actas-body">
+                <tr><td colspan="6">Cargando actas civiles...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODALES -->
+
+  <!-- MODAL: SOLICITAR CÉDULA (CIUDADANO) -->
+  <div id="modal-solicitar-cedula" class="modal-overlay" style="display: none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Solicitud de Emisión de Cédula</h3>
+        <button class="close-btn" onclick="window.App.cerrarModales()">&times;</button>
+      </div>
+      <form onsubmit="window.App.enviarSolicitudCedula(event)">
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1rem;">
+          Esta solicitud genera un trámite oficial para emisión de cédula de identidad física y electrónica.
+        </p>
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label>Agencia de Retiro</label>
+          <select id="sol-agencia" required>
+            <option value="Agencia Matriz Quito">Agencia Matriz Quito (Av. Amazonas)</option>
+            <option value="Agencia Guayaquil Centro">Agencia Guayaquil Centro (9 de Octubre)</option>
+            <option value="Agencia Cuenca San Blas">Agencia Cuenca San Blas</option>
+            <option value="Agencia Manta">Agencia Manta Puerto</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 1.25rem;">
+          <label>Observaciones Adicionales</label>
+          <textarea id="sol-observaciones" rows="2" placeholder="Motivo: Renovación por pérdida, caducidad o primera vez."></textarea>
+        </div>
+        <div style="background: #f8fafc; padding: 0.85rem; border-radius: 6px; margin-bottom: 1.25rem; font-size: 0.85rem;">
+          <strong>Tarifa oficial de emisión:</strong> $16.00 USD (Exonerado 100% para personas con discapacidad superior al 30%).
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn btn-secondary" onclick="window.App.cerrarModales()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Confirmar y Solicitar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PROCESAR TRÁMITE (ADMIN / FUNCIONARIO) -->
+  <div id="modal-procesar-tramite" class="modal-overlay" style="display: none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Procesar y Emitir Cédula de Identidad</h3>
+        <button class="close-btn" onclick="window.App.cerrarModales()">&times;</button>
+      </div>
+      <form onsubmit="window.App.enviarProcesarTramite(event)">
+        <input type="hidden" id="proc-tramite-id">
+        <p id="proc-tramite-info" style="font-size: 0.9rem; margin-bottom: 1rem;"></p>
+        <div class="form-group" style="margin-bottom: 1rem;">
+          <label>Acción a Ejecutar</label>
+          <select id="proc-accion" required>
+            <option value="Finalizar">Aprobar y Emitir Cédula (Finalizar Trámite)</option>
+            <option value="En revisión">Poner En Revisión (Validación Dactilar)</option>
+            <option value="Rechazar">Rechazar Trámite</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom: 1.25rem;">
+          <label>Observaciones de Resolución</label>
+          <textarea id="proc-observaciones" rows="2" placeholder="Datos verificados en el padrón electoral y registro dactilar."></textarea>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn btn-secondary" onclick="window.App.cerrarModales()">Cancelar</button>
+          <button type="submit" class="btn btn-success">Guardar Resolución</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CREAR / EDITAR PERSONA Y USUARIO (ADMIN) -->
+  <div id="modal-persona" class="modal-overlay" style="display: none;">
+    <div class="modal" style="max-width: 650px;">
+      <div class="modal-header">
+        <h3 id="modal-persona-titulo">Crear Persona / Usuario</h3>
+        <button class="close-btn" onclick="window.App.cerrarModales()">&times;</button>
+      </div>
+      <form onsubmit="window.App.guardarPersona(event)">
+        <input type="hidden" id="p-id">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Cédula de Identidad *</label>
+            <input type="text" id="p-cedula" maxlength="10" required placeholder="0800000000">
+          </div>
+          <div class="form-group">
+            <label>Rol en el Sistema *</label>
+            <select id="p-rol" required>
+              <option value="Ciudadano">Ciudadano</option>
+              <option value="Funcionario">Funcionario</option>
+              <option value="Supervisor">Supervisor</option>
+              <option value="Administrador">Administrador</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Nombres *</label>
+            <input type="text" id="p-nombres" required placeholder="Nombres completos">
+          </div>
+          <div class="form-group">
+            <label>Apellidos *</label>
+            <input type="text" id="p-apellidos" required placeholder="Apellidos completos">
+          </div>
+          <div class="form-group">
+            <label>Sexo</label>
+            <select id="p-sexo">
+              <option value="M">Masculino (M)</option>
+              <option value="F">Femenino (F)</option>
+              <option value="O">Otro (O)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Fecha de Nacimiento</label>
+            <input type="date" id="p-fecha-nac">
+          </div>
+          <div class="form-group">
+            <label>Nombre de Usuario</label>
+            <input type="text" id="p-username" placeholder="Para login (opcional)">
+          </div>
+          <div class="form-group">
+            <label>Contraseña (Opcional en edición)</label>
+            <input type="password" id="p-password" placeholder="12345">
+          </div>
+          <div class="form-group">
+            <label>Correo Electrónico</label>
+            <input type="email" id="p-correo" placeholder="correo@ejemplo.com">
+          </div>
+          <div class="form-group">
+            <label>Teléfono</label>
+            <input type="text" id="p-telefono" placeholder="0987654321">
+          </div>
+          <div class="form-group full-width">
+            <label>Dirección Domiciliaria</label>
+            <input type="text" id="p-direccion" placeholder="Dirección completa">
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 1.5rem;">
+          <button type="button" class="btn btn-secondary" onclick="window.App.cerrarModales()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Registro</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: REGISTRAR ACTA CIVIL (ADMIN / FUNCIONARIO) -->
+  <div id="modal-acta" class="modal-overlay" style="display: none;">
+    <div class="modal" style="max-width: 600px;">
+      <div class="modal-header">
+        <h3>Registrar Nueva Acta Civil</h3>
+        <button class="close-btn" onclick="window.App.cerrarModales()">&times;</button>
+      </div>
+      <form onsubmit="window.App.guardarActa(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Tipo de Registro *</label>
+            <select id="acta-tipo" required onchange="window.App.actualizarRolParticipanteDefault(this.value)">
+              <option value="Nacimiento">Nacimiento</option>
+              <option value="Matrimonio">Matrimonio</option>
+              <option value="Defuncion">Defunción</option>
+              <option value="Disolucion">Disolución de Matrimonio</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Fecha del Evento *</label>
+            <input type="date" id="acta-fecha" required value="2026-01-15">
+          </div>
+          <div class="form-group">
+            <label>Lugar del Evento</label>
+            <input type="text" id="acta-lugar" placeholder="Ciudad, Parroquia">
+          </div>
+          <div class="form-group">
+            <label>Agencia Registral</label>
+            <input type="text" id="acta-agencia" value="Agencia Matriz Quito">
+          </div>
+          <div class="form-group full-width">
+            <label>Cédula del Participante Principal *</label>
+            <input type="text" id="acta-part-cedula" maxlength="10" required placeholder="Cédula del inscrito o contrayente">
+          </div>
+          <div class="form-group full-width">
+            <label>Rol de Participación *</label>
+            <select id="acta-part-rol" required>
+              <option value="Inscrito">Inscrito</option>
+              <option value="Contrayente">Contrayente</option>
+              <option value="Fallecido">Fallecido</option>
+              <option value="Padre">Padre</option>
+              <option value="Madre">Madre</option>
+              <option value="Testigo">Testigo</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label>Observaciones del Acta</label>
+            <textarea id="acta-observaciones" rows="2" placeholder="Inscripción de libro oficial"></textarea>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 1.5rem;">
+          <button type="button" class="btn btn-secondary" onclick="window.App.cerrarModales()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Registrar Acta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <p>&copy; 2026 Dirección General de Registro Civil, Identificación y Cedulación - República del Ecuador</p>
+    <p style="font-size: 0.75rem; margin-top: 4px;">Solución RegistroCivilLite | Enlazado a AWS SQL Server (13.184.142.153:1433)</p>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
